@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+venv/
+
+# Environment Variables (IMPORTANT: MUST NOT COMMIT)
+.env
+frontend/.env.local
+frontend/.env
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# App Data
+backend/data/
+backend/fonts/*.otf
+backend/fonts/*.ttf
+!backend/fonts/.gitkeep

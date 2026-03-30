@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pymupdf
+google-generativeai
+pydantic
+pydantic-settings
+python-dotenv
+requests
+aiohttp
