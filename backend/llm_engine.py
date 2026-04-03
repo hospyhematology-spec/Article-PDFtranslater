@@ -1,7 +1,8 @@
 import os
 import asyncio
 import json
-import google.generativeai as genai
+from google import genai
+from google.genai import errors
 from typing import List, Dict, Any, Optional
 from models import Block, BlockType, TranslationStatus
 from config_manager import Config
@@ -11,9 +12,9 @@ class LLMEngine:
         self.api_key = Config.GEMINI_API_KEY
         self.is_mock = not self.api_key
         if not self.is_mock:
-            genai.configure(api_key=self.api_key)
-            self.preprocess_model = genai.GenerativeModel(Config.LLM_PREPROCESS_MODEL)
-            self.translate_model = genai.GenerativeModel(Config.LLM_TRANSLATE_MODEL)
+            self.client = genai.Client(api_key=self.api_key)
+        self.preprocess_model_name = Config.LLM_PREPROCESS_MODEL
+        self.translate_model_name = Config.LLM_TRANSLATE_MODEL
         
         self.system_prompt_translate = (
             "あなたは医学論文の専門翻訳者です。英語の医学論文テキストを忠実に日本語化してください。\n"
@@ -33,6 +34,22 @@ class LLMEngine:
             "・出力はJSON形式のみ: {\"type\": \"category\", \"is_translatable\": boolean}"
         )
 
+    def _handle_api_error(self, e: Exception, model_name: str, context_info: str):
+        """
+        APIエラー発生時にモデル名、対象、エラー種別（404/429/503など）を明示的に出力する
+        """
+        print(f"[ERROR] LLM API Failure - Model: {model_name} | Target: {context_info}")
+        print(f"[ERROR] Message: {str(e)}")
+        error_str = str(e)
+        if "404" in error_str:
+            print("[ERROR] TYPE: 404 (Model not found or unsupported API version for this model)")
+        elif "429" in error_str:
+            print("[ERROR] TYPE: 429 (Too Many Requests / Quota Exceeded)")
+        elif "503" in error_str:
+            print("[ERROR] TYPE: 503 (Service Unavailable)")
+        elif "API key not valid" in error_str or "400" in error_str:
+            print("[ERROR] TYPE: 400 (Bad Request / API Key invalid)")
+
     async def preprocess_blocks(self, blocks: List[Block]) -> List[Block]:
         """
         Gemini Flashを使用してブロックの分類と翻訳要否を判定する
@@ -51,9 +68,13 @@ class LLMEngine:
         # 実機API (一括送信を避けるため少グループで並列)
         async def process_single_block(block: Block):
             try:
-                # Flashによる軽量判定
+                # Flashによる軽量判定 (新しいGenAI SDKを使用)
                 prompt = f"{self.system_prompt_preprocess}\n\n判定対象テキスト: {block.source_text[:500]}"
-                response = await asyncio.to_thread(self.preprocess_model.generate_content, prompt)
+                response = await asyncio.to_thread(
+                    self.client.models.generate_content,
+                    model=self.preprocess_model_name,
+                    contents=prompt
+                )
                 content = response.text.strip()
                 # JSONパース
                 # (念のため簡単なクリーニングを実施)
@@ -71,7 +92,7 @@ class LLMEngine:
                     block.is_translatable = False
                     
             except Exception as e:
-                print(f"Preprocess error for block {block.block_id}: {e}")
+                self._handle_api_error(e, self.preprocess_model_name, f"Block {block.block_id}")
                 # Fallback: 全てparagraph、必要あり、として扱う
                 block.type = BlockType.PARAGRAPH
                 block.is_translatable = True
@@ -96,11 +117,15 @@ class LLMEngine:
 
         try:
             prompt = f"{self.system_prompt_translate}\n\n原文:\n{block.source_text}"
-            response = await asyncio.to_thread(self.translate_model.generate_content, prompt)
+            response = await asyncio.to_thread(
+                self.client.models.generate_content,
+                model=self.translate_model_name,
+                contents=prompt
+            )
             block.translated_text = response.text.strip()
             block.translation_status = TranslationStatus.TRANSLATED
         except Exception as e:
-            print(f"Translate error for block {block.block_id}: {e}")
+            self._handle_api_error(e, self.translate_model_name, f"Block {block.block_id}")
             block.translation_status = TranslationStatus.ERROR
         
         return block

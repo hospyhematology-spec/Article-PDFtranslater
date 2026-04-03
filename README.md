@@ -5,7 +5,7 @@
 ## 技術スタック
 - **Frontend**: React + Vite + TypeScript (Vercel)
 - **Backend**: FastAPI + PyMuPDF (Render)
-- **AI Engine**: Google Gemini 1.5 Flash (前処理/分類) & Pro (高精度翻訳)
+- **AI Engine**: Google Gemini 2.5 Flash (前処理/分類) & Pro (高精度翻訳)
 - **Storage**: Ephemeral (Render)
 
 ## 主な機能
@@ -38,6 +38,8 @@ python scripts/pre_deploy_check.py
 | `GEMINI_API_KEY` | Backend (Render) | AI翻訳に必須 |
 | `ALLOWED_ORIGINS` | Backend (Render) | VercelのURLを許可 |
 | `VITE_API_BASE_URL` | Frontend (Vercel) | Backend APIのエンドポイント |
+| `GEMINI_MODEL_PREPROCESS` | Backend (Render) | (任意) 前処理モデル。デフォ: gemini-2.5-flash |
+| `GEMINI_MODEL_TRANSLATE`  | Backend (Render) | (任意) 翻訳モデル。デフォ: gemini-2.5-pro |
 
 ## ローカル開発手順
 1.  リポジトリをクローン

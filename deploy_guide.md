@@ -32,6 +32,8 @@
     - `GEMINI_API_KEY`: 取得済みのGemini API Key
     - `ALLOWED_ORIGINS`: `https://your-app.vercel.app` (Vercelデプロイ後に取得するアドレス)
     - `FONT_PATH`: `fonts/NotoSansCJKjp-Regular.otf`
+    - `GEMINI_MODEL_PREPROCESS`: (任意) デフォルト `gemini-2.5-flash`
+    - `GEMINI_MODEL_TRANSLATE`: (任意) デフォルト `gemini-2.5-pro`
 
 ## 3. フロントエンドのデプロイ (Vercel)
 

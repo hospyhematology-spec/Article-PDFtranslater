@@ -2,7 +2,7 @@ fastapi
 uvicorn[standard]
 python-multipart
 pymupdf
-google-generativeai
+google-genai
 pydantic
 pydantic-settings
 python-dotenv

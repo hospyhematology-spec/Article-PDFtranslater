@@ -22,9 +22,9 @@ class Config:
     DYNAMIC_CHUNKING = os.getenv("DYNAMIC_CHUNKING", "true").lower() == "true"
     
     # モデル
-    # デフォルトを安定版に
-    LLM_PREPROCESS_MODEL = os.getenv("LLM_PREPROCESS_MODEL", "gemini-1.5-flash")
-    LLM_TRANSLATE_MODEL = os.getenv("LLM_TRANSLATE_MODEL", "gemini-1.5-pro")
+    # デフォルトを gemini-2.5 シリーズへ移行
+    LLM_PREPROCESS_MODEL = os.getenv("GEMINI_MODEL_PREPROCESS", "gemini-2.5-flash")
+    LLM_TRANSLATE_MODEL = os.getenv("GEMINI_MODEL_TRANSLATE", "gemini-2.5-pro")
     
     @classmethod
     def get_default_settings(cls):
